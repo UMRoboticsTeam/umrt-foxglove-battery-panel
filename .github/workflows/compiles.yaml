@@ -9,7 +9,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     container:
-      image: node: 26
+      image: node:26
     permissions:
       packages: read
 
