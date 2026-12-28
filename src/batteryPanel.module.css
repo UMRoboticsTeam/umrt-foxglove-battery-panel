@@ -1,0 +1,48 @@
+/*
+ * BatteryPanel.module.css
+ *  The CSS styles for the for button panel 
+ *
+ *		 Author: Domenic Chao
+ *		Company: UMRT (University of Manitoba Robotics Team)
+ *		Updated: Dec. 27 2026
+ */
+
+/***** ANIMATIONS *****/
+
+/***** CLASS STYLES *****/
+.batteryContainer {
+  width: 90%;
+  aspect-ratio: 3;
+  border-radius: 10px;
+  border: solid currentColor 3px;
+  padding: 4px;
+  position: relative;
+  background: var(--panel-bg);
+}
+
+.batteryInner {
+  width: var(--charge);
+  height: 100%;
+  background: var(--fill-color);
+  border-radius: 6px;
+}
+
+.batteryText {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-weight: bolder;
+  font-size: xx-large;
+
+  background: linear-gradient(
+    to right,
+    var(--text-on-fill) var(--charge),
+    var(--text-on-bg) var(--charge)
+  );
+  
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

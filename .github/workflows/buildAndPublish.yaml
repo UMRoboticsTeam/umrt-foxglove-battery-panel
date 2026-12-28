@@ -1,0 +1,66 @@
+name: Builds and Auto Publishes the .foxe File to Foxglove
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  FG_URL: https://api.foxglove.dev/v1
+  FG_ENDPOINT: extension-upload
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: node:26
+    permissions:
+      packages: read
+
+    steps:
+      - name: Checkout Project
+        uses: actions/checkout@v4
+        with:
+          path: repo
+          submodules: 'true'
+
+      - name: Npm Install Project
+        run: |
+            cd repo && \
+            npm ci
+
+      - name: Npm Build Package
+        run: |
+            cd repo && \
+            npm run package
+
+      - name: Upload .Foxe Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: foxe-files
+          path: 'repo/**/*.foxe'
+          if-no-files-found: error
+
+  publish:
+    runs-on: ubuntu-latest
+		needs: build
+
+    steps:
+      - name: Download .foxe Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: foxe-files
+          path: ./repo
+
+      - name: Publish To Foxglove
+        shell: bash
+        env:
+          FOXGLOVE_API_KEY: ${{ secrets.FOXGLOVE_API_KEY }}
+        run: |
+             find ./repo -type f -iname "*.foxe" -print0 | while IFS= read -r -d '' file; do
+               echo "Publishing $file to ${FG_URL}/${FG_ENDPOINT}"
+               curl --fail-with-body -X POST "${FG_URL}/${FG_ENDPOINT}" \
+                -H "Authorization: Bearer $FOXGLOVE_API_KEY" \
+                -H "Content-Type: application/octet-stream" \
+                --data-binary "@${file}"
+             done

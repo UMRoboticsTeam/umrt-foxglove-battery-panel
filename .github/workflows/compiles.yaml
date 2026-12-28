@@ -1,0 +1,38 @@
+name: Validates that the Foxglove package compiles
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    container:
+      image: node: 26
+    permissions:
+      packages: read
+
+    steps:
+     - name: Checkout Project
+       uses: actions/checkout@v4
+       with:
+         path: ./repo
+         submodules: 'true'
+
+    - name: Npm Install Project
+      run: |
+        cd  ./repo && \
+        npm ci
+
+    - name: Npx tsc Check
+      # This runs a check to build the TypeScript to Javascript
+      run: |
+        cd ./repo && \
+        npx tsc --noEmit
+
+    - name: Npm Test Package Build
+      # This runs a check to build the .foxe file and ensure it builds properly
+      run: |
+        cd ./repo && \
+        npm run package
